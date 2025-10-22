@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Files - NNPTUD</title>
+  <style>
+    :root {
+      --bg-1: #0f172a;         /* slate-900 */
+      --bg-2: #111827cc;       /* translucent for glass */
+      --primary: #7c3aed;      /* violet-600 */
+      --primary-2: #6366f1;    /* indigo-500 */
+      --accent: #14b8a6;       /* teal-500 */
+      --text: #e5e7eb;         /* gray-200 */
+      --muted: #94a3b8;        /* slate-400 */
+      --danger: #ef4444;       /* red-500 */
+      --success: #10b981;      /* green-500 */
+      --card: #0b1220cc;       /* glass card */
+      --border: #243243;       /* border color */
+      --radius: 16px;
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --grid-gap: clamp(14px, 2vw, 20px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+        Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 10% 10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(1000px 800px at 90% 20%, #1e1b4b 0%, transparent 50%),
+                  linear-gradient(135deg, #0b1020 0%, #05070f 100%);
+      background-attachment: fixed;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(140%) blur(10px);
+      background: linear-gradient(90deg, #0b1020cc, #0b0e1acc);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header__inner {
+      max-width: 1100px; margin: 0 auto; padding: 16px clamp(16px, 3vw, 28px);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand__logo {
+      width: 40px; height: 40px; border-radius: 12px; flex: none;
+      background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary));
+      box-shadow: 0 0 0 4px #ffffff12, inset 0 0 20px #ffffff18;
+    }
+    .brand__title { font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; }
+    .brand__subtitle { font-size: 12px; color: var(--muted); }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 clamp(16px,3vw,28px) 48px; }
+    .intro {
+      margin: 24px 0 28px; line-height: 1.5; color: var(--muted);
+    }
+
+    .grid {
+      display: grid; gap: var(--grid-gap);
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    @media (max-width: 980px) { .col-6, .col-4 { grid-column: span 12; } }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: clip;
+    }
+
+    .card__header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 20px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0e1527 0%, #0c1424 100%);
+    }
+    .card__title { font-size: 16px; font-weight: 700; }
+    .badge {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #111827; border: 1px solid var(--border); color: var(--muted);
+    }
+
+    .card__body { padding: 18px 20px 22px; }
+
+    /* Auth status */
+    .auth-status {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .status-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--danger); box-shadow: 0 0 0 4px #ef444408; }
+    .status-dot.active { background: var(--success); box-shadow: 0 0 0 4px #10b98112; }
+
+    /* Inputs */
+    .field { display: grid; gap: 8px; margin-bottom: 14px; }
+    label { font-size: 13px; color: var(--muted); }
+    .input, .file-input {
+      width: 100%; border-radius: 12px; background: #0c1221; color: var(--text);
+      border: 1px solid var(--border); padding: 12px 14px; font-size: 14px;
+      outline: none; transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .input:focus, .file-input:focus, .dropzone.focus {
+      border-color: var(--primary); box-shadow: 0 0 0 4px #7c3aed1a;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      position: relative; display: grid; place-items: center; text-align: center;
+      background: #0c1221; border: 1.5px dashed #3b4257; color: var(--muted);
+      padding: 18px; border-radius: 14px; cursor: pointer; transition: .2s;
+    }
+    .dropzone:hover { border-color: var(--primary-2); background: #0f1628; }
+    .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .dropzone__hint { font-size: 13px; }
+
+    /* Buttons */
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 12px; cursor: pointer;
+      padding: 12px 16px; font-weight: 700; font-size: 14px; letter-spacing: .2px;
+      transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn--primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%); color: #fff; box-shadow: 0 10px 24px #6366f133; }
+    .btn--outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn--danger { background: #b91c1c; color: #fff; }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+    /* Previews */
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 10px; }
+    .thumb {
+      position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #0b1120; aspect-ratio: 1 / 1; display: grid; place-items: center;
+      font-size: 12px; color: var(--muted);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb__name { position: absolute; left: 8px; right: 8px; bottom: 8px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
+    .avatar-preview { display: grid; place-items: center; margin-top: 12px; }
+    .avatar-preview img { width: 160px; height: 160px; border-radius: 999px; border: 3px solid #7c3aed55; object-fit: cover; box-shadow: var(--shadow-md); }
+
+    /* File list */
+    .file-list { margin-top: 12px; display: grid; gap: 8px; max-height: 240px; overflow: auto; }
+    .file-item {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px;
+      background: #0e1527; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .file-item a { color: #a5b4fc; text-decoration: none; font-weight: 700; }
+    .file-item a:hover { text-decoration: underline; }
+
+    /* Toasts */
+    .toast { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 10px; z-index: 100; }
+    .toast__item {
+      background: #0e1527; border: 1px solid var(--border); color: var(--text);
+      border-left: 4px solid var(--primary-2); padding: 12px 14px; border-radius: 12px;
+      box-shadow: var(--shadow-lg); min-width: 260px; max-width: min(88vw, 420px);
+      animation: slideIn .2s ease;
+    }
+    .toast__item.success { border-left-color: var(--success); }
+    .toast__item.error { border-left-color: var(--danger); }
+    @keyframes slideIn { from { transform: translateY(12px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+    /* Helper text */
+    .muted { color: var(--muted); font-size: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 6px 0 14px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true"></div>
+        <div>
+          <div class="brand__title">📤 Upload Files System</div>
+          <div class="brand__subtitle">Upload ảnh & tài liệu nhanh, gọn, nhẹ • Dành cho bạn 👋</div>
+        </div>
+      </div>
+      <div class="auth-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="authStatus">Chưa đăng nhập</span>
+        <button class="btn btn--danger" id="logoutBtn" style="display:none" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="intro">Đăng nhập rồi bắt đầu up ảnh/tài liệu ngay. Kéo & thả vào khung hoặc bấm để chọn. Hỗ trợ JPEG, PNG, PDF, TXT. Mọi thao tác đều có thông báo rõ ràng ✨</p>
+
+    <section class="grid">
+      <!-- Auth Card -->
+      <div class="card col-12" id="authCard">
+        <div class="card__header">
+          <div class="card__title">🔐 Đăng nhập để bắt đầu</div>
+          <span class="badge" id="authBadge">Khách</span>
+        </div>
+        <div class="card__body">
+          <div id="loginForm">
+            <form onsubmit="event.preventDefault(); login();">
+              <div class="grid">
+                <div class="col-6">
+                  <div class="field">
+                    <label for="username">Username</label>
+                    <input class="input" type="text" id="username" placeholder="Nhập username (ví dụ: kyminh)" autocomplete="username" />
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="field">
+                    <label for="password">Password</label>
+                    <input class="input" type="password" id="password" placeholder="Mật khẩu của bạn" autocomplete="current-password" />
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn btn--primary">Đăng nhập</button>
+                <span class="muted">Sử dụng API <code>/auth/login</code></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avatar Card -->
+      <div class="card col-12" id="avatarSection" style="display:none;">
+        <div class="card__header">
+          <div class="card__title">🎭 Tải ảnh đại diện (cần đăng nhập)</div>
+          <span class="badge">JPEG/PNG</span>
+        </div>
+        <div class="card__body">
+          <label class="dropzone" id="avatarDrop">
+            <input id="avatarFile" type="file" accept="image/jpeg,image/png" onchange="previewAvatar(this)" />
+            <div>
+              <strong>Kéo & thả</strong> hoặc <u>bấm để chọn</u> ảnh avatar 😊<div class="muted dropzone__hint">Gợi ý: ảnh vuông ≥ 512×512 để hiển thị nét hơn</div>
+            </div>
+          </label>
+          <div class="avatar-preview" id="avatarPreview"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn--primary" onclick="uploadAvatar()">Tải ảnh đại diện</button>
+            <span class="muted">API: <code>/users/upload-avatar</code> kèm <code>Authorization: Bearer &lt;token&gt;</code></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single File -->
+      <div class="card col-6">
+        <div class="card__header">
+          <div class="card__title">📄 Tải 1 tệp</div>
+          <span class="badge">Ảnh/PDF/TXT</span>
+        </div>
+        <div class="card__body">
+          <label class="dropzone" id="singleDrop">
+            <input id="singleFile" type="file" accept="image/jpeg,image/png,application/pdf,text/plain" onchange="previewSingle(this)" />
+            <div>
+              Chọn 1 tệp hoặc kéo & thả vào đây<div class="muted dropzone__hint">Kích thước tối đa phụ thuộc cấu hình máy chủ</div>
+            </div>
+          </label>
+          <div class="preview-grid" id="singlePreview"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn--primary" onclick="uploadSingle()">Tải lên tệp</button>
+            <button class="btn btn--outline" onclick="clearSingle()">Xoá chọn</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiple Files -->
+      <div class="card col-6">
+        <div class="card__header">
+          <div class="card__title">📚 Tải nhiều tệp</div>
+          <span class="badge">Ảnh/PDF/TXT</span>
+        </div>
+        <div class="card__body">
+          <label class="dropzone" id="multiDrop">
+            <input id="multipleFiles" type="file" multiple accept="image/jpeg,image/png,application/pdf,text/plain" onchange="previewMultiple(this)" />
+            <div>
+              Kéo & thả nhiều tệp hoặc bấm để chọn<div class="muted dropzone__hint">Có thể chọn nhiều tệp cùng lúc</div>
+            </div>
+          </label>
+          <div class="preview-grid" id="multiplePreview"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn--primary" onclick="uploadMultiple()">Tải lên các tệp</button>
+            <button class="btn btn--outline" onclick="clearMultiple()">Xoá chọn</button>
+          </div>
+          <div class="divider"></div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toasts -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let authToken = localStorage.getItem('authToken');
+
+    // --- Helpers: Toast ---
+    function toast(message, type = 'success') {
+      const wrap = document.getElementById('toast');
+      const el = document.createElement('div');
+      el.className = `toast__item ${type}`;
+      el.innerHTML = message;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+
+    function setBadge(text) { document.getElementById('authBadge').textContent = text; }
+
+    // --- Auth UI ---
+    function updateAuthUI(isLoggedIn) {
+      const statusDot = document.getElementById('statusDot');
+      const authStatus = document.getElementById('authStatus');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const avatarSection = document.getElementById('avatarSection');
+
+      if (isLoggedIn) {
+        statusDot.classList.add('active');
+        authStatus.textContent = 'Đã đăng nhập';
+        logoutBtn.style.display = 'inline-flex';
+        avatarSection.style.display = 'block';
+        setBadge('Đã xác thực');
+      } else {
+        statusDot.classList.remove('active');
+        authStatus.textContent = 'Chưa đăng nhập';
+        logoutBtn.style.display = 'none';
+        avatarSection.style.display = 'none';
+        setBadge('Khách');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI(Boolean(authToken));
+
+      // Dropzone drag-highlight
+      ['avatarDrop', 'singleDrop', 'multiDrop'].forEach(id => {
+        const dz = document.getElementById(id);
+        ;['dragenter','dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('focus'); }));
+        ;['dragleave','drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('focus'); }));
+      });
+    });
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) { toast('Bạn còn thiếu username hoặc mật khẩu 🙈', 'error'); return; }
+
+      try {
+        const response = await fetch('/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await response.json();
+        if (data.success && data.data.token) {
+          authToken = data.data.token; localStorage.setItem('authToken', authToken);
+          updateAuthUI(true); toast('Đăng nhập thành công! Chào mừng bạn trở lại 👋', 'success');
+        } else {
+          toast(data.message || 'Đăng nhập chưa được, hãy kiểm tra lại thông tin nhé', 'error');
+        }
+      } catch (err) {
+        toast('Không kết nối được máy chủ: ' + err.message, 'error');
+      }
+    }
+
+    function logout() {
+      authToken = null; localStorage.removeItem('authToken'); updateAuthUI(false);
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      toast('Bạn đã đăng xuất. Hẹn gặp lại! 👋', 'success');
+    }
+
+    // --- Avatar preview ---
+    function previewAvatar(input) {
+      const preview = document.getElementById('avatarPreview');
+      preview.innerHTML = '';
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => { preview.innerHTML = `<img src="${e.target.result}" alt="Avatar preview" />`; };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // --- Single preview ---
+    function previewSingle(input) {
+      const preview = document.getElementById('singlePreview');
+      preview.innerHTML = '';
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const box = document.createElement('div'); box.className = 'thumb';
+          box.innerHTML = `<img src="${e.target.result}" alt="preview"/><div class='thumb__name' title='${file.name}'>${file.name}</div>`;
+          preview.appendChild(box);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const box = document.createElement('div'); box.className = 'thumb'; box.innerHTML = `📄<div class='thumb__name' title='${file.name}'>${file.name}</div>`; preview.appendChild(box);
+      }
+    }
+
+    // --- Multiple preview ---
+    function previewMultiple(input) {
+      const preview = document.getElementById('multiplePreview');
+      preview.innerHTML = '';
+      if (!input.files || input.files.length === 0) return;
+      Array.from(input.files).forEach(file => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const box = document.createElement('div'); box.className = 'thumb';
+            box.innerHTML = `<img src="${e.target.result}" alt="preview"/><div class='thumb__name' title='${file.name}'>${file.name}</div>`;
+            preview.appendChild(box);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          const box = document.createElement('div'); box.className = 'thumb'; box.innerHTML = `📄<div class='thumb__name' title='${file.name}'>${file.name}</div>`; preview.appendChild(box);
+        }
+      });
+    }
+
+    // --- Upload avatar ---
+    async function uploadAvatar() {
+      const fileInput = document.getElementById('avatarFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return toast('Bạn chưa chọn tệp nào 🙂', 'error');
+      if (!authToken) return toast('Vui lòng đăng nhập trước', 'error');
+
+      const formData = new FormData(); formData.append('avatar', file);
+      try {
+        const response = await fetch('/users/upload-avatar', {
+          method: 'POST', headers: { 'Authorization': `Bearer ${authToken}` }, body: formData
+        });
+        const data = await response.json();
+        if (data.success) {
+          toast(`✅ ${data.message}<br><small>Avatar URL: <a href='${data.data.avatarURL}' target='_blank'>Mở ảnh</a></small>`, 'success');
+        } else {
+          toast('❌ ' + (data.message || 'Tải lên chưa thành công, thử lại giúp mình nhé'), 'error');
+        }
+      } catch (err) {
+        toast('❌ Lỗi: ' + err.message, 'error');
+      }
+    }
+
+    // --- Upload single ---
+    async function uploadSingle() {
+      const fileInput = document.getElementById('singleFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return toast('Bạn chưa chọn tệp nào 🙂', 'error');
+
+      const formData = new FormData(); formData.append('file', file);
+      try {
+        const response = await fetch('/files/upload', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (response.ok) {
+          toast(`✅ ${data.message}<br><small>File URL: <a href='${data.filePath}' target='_blank'>Mở file</a></small>`, 'success');
+        } else {
+          toast('❌ ' + (data.message || 'Tải lên chưa thành công, thử lại giúp mình nhé'), 'error');
+        }
+      } catch (err) {
+        toast('❌ Lỗi: ' + err.message, 'error');
+      }
+    }
+
+    // --- Upload multiple ---
+    async function uploadMultiple() {
+      const fileInput = document.getElementById('multipleFiles');
+      const files = fileInput.files;
+      if (!files || files.length === 0) return toast('Hãy chọn ít nhất một tệp nhé 📎', 'error');
+
+      const formData = new FormData(); Array.from(files).forEach(f => formData.append('files', f));
+      try {
+        const response = await fetch('/files/upload-multiple', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (response.ok) {
+          toast(`✅ ${data.message}<br><small>Đã upload ${data.fileNames.length} files</small>`, 'success');
+          const fileList = document.getElementById('fileList');
+          fileList.innerHTML = '';
+          data.filePaths.forEach((url, i) => {
+            const row = document.createElement('div'); row.className = 'file-item';
+            row.innerHTML = `<span title='${data.fileNames[i]}'>${data.fileNames[i]}</span><a href='${url}' target='_blank'>Xem file</a>`;
+            fileList.appendChild(row);
+          });
+        } else {
+          toast('❌ ' + (data.message || 'Tải lên chưa thành công, thử lại giúp mình nhé'), 'error');
+        }
+      } catch (err) {
+        toast('❌ Lỗi: ' + err.message, 'error');
+      }
+    }
+
+    // --- Clear selections ---
+    function clearSingle() {
+      document.getElementById('singleFile').value = '';
+      document.getElementById('singlePreview').innerHTML = '';
+    }
+    function clearMultiple() {
+      document.getElementById('multipleFiles').value = '';
+      document.getElementById('multiplePreview').innerHTML = '';
+      document.getElementById('fileList').innerHTML = '';
+    }
+  </script>
+</body>
+</html>

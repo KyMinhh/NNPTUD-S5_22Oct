@@ -1,5 +1,5 @@
-let { body,validationResult } = require("express-validator");
-let {Response} = require('./responseHandler')
+let { body, validationResult } = require("express-validator");
+let { Response } = require('./responseHandler')
 let constants = require('./constants')
 let util = require('util')
 const { MESSAGE_ERROR_VALIDATOR_PASSWORD } = require("./constants")
@@ -34,6 +34,15 @@ module.exports = {
             options.optionPassword.minNumbers
         ))
     ],
+    validatedChangAvatarUrl: [
+        body("newAvatarUrl")
+            .trim()
+            .notEmpty().withMessage("avatarUrl khong duoc de trong")
+            .isURL({ protocols: ['http', 'https'], require_protocol: true })
+            .withMessage(constants.MESSAGE_ERROR_VALIDATOR_AVATARURL)
+    ]
+    ,
+
     validatedResult: function (req, res, next) {
         let result = validationResult(req);
         console.log(result);
@@ -42,5 +51,5 @@ module.exports = {
         } else {
             next();
         }
-    }
+    },
 }
